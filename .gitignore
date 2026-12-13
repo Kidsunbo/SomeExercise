@@ -50,3 +50,7 @@ Temporary Items
 # Java compiled file
 *.class
 
+# Python bytecode cache
+__pycache__/
+*.pyc
+
