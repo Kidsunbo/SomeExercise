@@ -1,61 +1,57 @@
-# Definition for singly-linked list.
 class ListNode:
-    def __init__(self, x):
-        self.val = x
-        self.next = None
+    def __init__(self, val: int = 0, next: "ListNode | None" = None):
+        self.val = val
+        self.next = next
+
 
 class Solution:
-    def addTwoNumbers(self, l1:ListNode, l2:ListNode):
-        """
-        :type l1: ListNode
-        :type l2: ListNode
-        :rtype: ListNode
-        """
-        head = ListNode(0)
-        hand = head
+    def addTwoNumbers(self, l1: ListNode | None, l2: ListNode | None) -> ListNode | None:
+        length1, length2 = 0, 0
+        head1, head2 = l1, l2
+        while head1:
+            length1 += 1
+            head1 = head1.next
+        while head2:
+            length2 += 1
+            head2 = head2.next
+        if length1 > length2:
+            head1, head2 = l1, l2
+        else:
+            head1, head2 = l2, l1
+        result1 = head1
         carry = 0
-        while True:
-            sum = l1.val+l2.val+carry
-            l1 = l1.next
-            l2 = l2.next
-            hand.val = sum % 10
-            carry = sum // 10
-            if l1 is None:
-                if l2 is None:
-                    if carry == 1:
-                        hand.next = ListNode(1)
-                else:
-                    hand.next = l2
-                    while carry==1:
-                        if l2.val ==9:
-                            l2.val =0
-                            if l2.next is None:
-                                l2.next = ListNode(1)
-                                break
-                            l2 = l2.next
-                        else:
-                            l2.val = l2.val+carry
-                            carry = 0
-                return head
-
-            if l2 is None:
-                hand.next = l1
-                while carry==1:
-                    if l1.val ==9:
-                        l1.val =0
-                        if l1.next is None:
-                            l1.next = ListNode(1)
-                            break
-                        l1 = l1.next
-                    else:
-                        l1.val = l1.val+carry
-                        carry = 0
-                return head
-            hand.next = ListNode(0)
-            hand = hand.next
+        while head1:
+            value = head1.val + carry
+            if head2:
+                value += head2.val
+                head2 = head2.next
+            carry = value // 10
+            head1.val = value % 10
+            if not head2 and carry == 0:
+                break
+            if not head1.next:
+                head1.next = ListNode()
+            head1 = head1.next
+        return result1
+            
+        
 
 
-if __name__ == '__main__':
+def build(values: list[int]) -> ListNode | None:
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(node: ListNode | None) -> list[int]:
+    out = []
+    while node:
+        out.append(node.val)
+        node = node.next
+    return out
+
+
+if __name__ == "__main__":
     s = Solution()
-    a = ListNode(3)
-    a.next = ListNode()
+    print(to_list(s.addTwoNumbers(build([9,9,9,9,9,9]), build([9,9,9]))))
