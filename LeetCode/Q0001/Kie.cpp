@@ -5,26 +5,25 @@ using namespace std;
 
 class Solution {
 public:
-    vector<int> twoSum(const vector<int>& nums, int target)
+    vector<int> twoSum(vector<int>& nums, int target)
     {
-        unordered_map<int,int> hash;
-        vector<int> result;
-        for(int i=0;i< nums.size(); i++){
-            int complement = target-nums[i];
-            if(hash.find(complement)!=hash.end()){
-                result.push_back(hash.at(complement));
-                result.push_back(i);
-                return result;
+        unordered_map<int, int> met;
+        for(auto i = 0; i < nums.size(); i++) {
+            if(!met.contains(target - nums[i])) {
+                met.insert({nums[i], i});
+            }else {
+                return {met[target-nums[i]], i};
             }
-            hash[nums[i]]=i;
         }
-        return result;
+        return {};
     }
 };
 
 int main() {
     Solution s;
-    auto a = s.twoSum({3,2,4},6);
-    for(auto i : a) cout<<i<<endl;
+    vector<int> nums = {2, 7, 11, 15};
+    auto a = s.twoSum(nums, 9);
+    for (auto i : a) cout << i << " ";
+    cout << endl;
     return 0;
 }

@@ -2,62 +2,65 @@
 
 Personal algorithm-practice repo: no package manifests, build scripts, CI, linters, or test runner. Every solution is a standalone file. Do not add scaffolding (package.json, go.mod, CMake, test dirs) unless the user asks.
 
-## Session start (required)
+## Ask, never infer
 
-Ask the user, in one `question` batch:
+- Start every session with one `question` batch of two short questions: **Algorithm** or **LeetCode**?, and which language? Options are bare labels (`LeetCode`, `Algorithm`, `C++ (Recommended)`); leave each `description` empty and put context in the question text.
+- Before creating a problem dir, a solution file, or committing, confirm the exact choice: mode, problem number, language, what to keep or delete. Never skip or pick a number because the repo state implies it, and never carry a preference over from the previous problem.
+- The user writes the solutions. Never hand over a full solution before they attempt it; hints or review only when asked.
+- Implicit "next problem" rules below are only a proposal — the user still has to confirm the number.
 
-1. Practice **Algorithm** or **LeetCode**?
-2. Which language? Offer the seven in rotation order, with the recommended one first and labelled "(Recommended)":
-   `C++ → Python → Java → JavaScript → C# → Dart → Go` (then wraps to C++).
+## Language rotation
 
-Question style the user prefers: one batch, two short questions, options are bare labels only (`LeetCode`, `Algorithm`, `C++ (Recommended)`, …) — leave each option's `description` empty, put any needed context in the question text instead.
-
-The recommended language is the successor of the language used for the previous LeetCode problem. Derive it every time instead of trusting this file: read the highest-numbered `LeetCode/Q%04d/` and the extension of its `Kie.*` file. Example: Q0090 → `Kie.go` → Go, so the next default is C++. If the user redoes an older problem, the language used in that session becomes the new rotation position. If the user substitutes a language, the rotation continues from the language actually used.
-
-Dart is in the rotation but the `dart` executable is **not** installed in this container. When the recommendation or choice is Dart, say so before writing the file (it can be written, not run) instead of silently switching.
-
-The user writes the solutions. Never hand over a full solution before they attempt it; give hints or review only when asked.
+- Rotation: `C++ → Python → Java → JavaScript → C# → Dart → Go` → back to C++.
+- Recommend the successor of the *previous LeetCode problem's* language, derived fresh each time from the highest `LeetCode/Q%04d/` and its `Kie.*` extension (not from this file). A redo or a substituted language resets the rotation position to the language actually used.
+- The `dart` executable is **not** installed. If Dart is recommended or chosen, say so before writing the file (write it, don't run it) instead of switching silently.
 
 ## Layout
 
-- `LeetCode/Q0001/` … `Q0090/`: zero-padded 4-digit dirs, each `README.md` + exactly one `Kie.<ext>` (Q1–Q90); add a second language only when the user asks to redo a problem.
-- Filename is `Kie.<ext>` with a capital `K` — Q0089 was committed as `kie.dart` and later renamed.
-- `Algorithm/<Topic>/`: standalone implementations with descriptive filenames; `Algorithm/README.md` lists intentions, not rules.
+- `LeetCode/Q0001/` … `Q0091/`: zero-padded 4-digit dirs with `README.md` and one `Kie.<ext>`. A redo adds a second language to the same dir (e.g. `Q0001/Kie.cpp` + `Kie.py`) instead of a new dir.
+- Filename is `Kie.<ext>` with a capital `K` (Q0089 was once committed as `kie.dart`).
+- `Algorithm/<Topic>/`: standalone implementations with descriptive filenames; see `Algorithm/README.md` for intent. Existing topics: `AVL Tree`, `BlackWhiteChess`, `Dijskstra`, `Heap`, `Prim's MST`, `Queue`, `Sort Algorithm` (note the typo in `Dijskstra`).
 
 ## LeetCode workflow
 
-- Ask the mode: **next problem**, **today's daily challenge**, or **a specified problem** (number, title, link).
-- Next problem = highest `LeetCode/Q%04d/` + 1.
-- Fetch the statement from LeetCode; do not invent missing details.
-- `README.md` follows `LeetCode/Q0001/README.md`: `# <number>. <Title>`, full description, fenced examples, constraints when available. Older READMEs are raw scraped copies (HTML tags, BOM), so copy the format, not the artifacts.
-- Starter file = the LeetCode signature plus a runnable sample `main`, matching existing files:
-  - Java: `public class Kie` + non-public `class Solution` (all 17 files do this).
+- Query the statement from LeetCode GraphQL (the HTML page is not usable raw); slug is the kebab-case title:
+  ```bash
+  curl -s https://leetcode.com/graphql -H 'Content-Type: application/json' \
+    -H 'Referer: https://leetcode.com/problems/two-sum/' \
+    -d '{"query":"query($t:String!){question(titleSlug:$t){questionFrontendId title content difficulty codeSnippets{langSlug code} metaData}}","variables":{"t":"two-sum"}}'
+  ```
+  `content` is HTML: strip the tags and keep the text. Do not invent missing details.
+- `README.md` follows `LeetCode/Q0001/README.md`: `# <number>. <Title>`, full description, fenced examples, constraints when available. Older READMEs are raw scraped copies (HTML tags, BOM) — copy the format, not the artifacts.
+- Starter = the LeetCode signature (from `codeSnippets`) plus a runnable sample `main`, matching existing files:
+  - Java: `public class Kie` with `main` + non-public `class Solution` (all 17 Java files do this); the stub must `return` something to compile.
   - C#: `namespace Kie`, class `Kie` with `static void Main`, class `Solution`.
   - Go: `package main`, solution func, `main`.
-  - Others: `Solution` class/func plus a small `main`.
-- 15 older dirs carry legacy `index.html` / `style.css`; never add them for new work.
+  - Others: `Solution` class/func plus a small `main`; C++ keeps the signature parameter types as LeetCode gives them (e.g. `std::vector<int>&`).
+- 15 older dirs (Q4, 9, 14, … Q75) still carry legacy `index.html` / `style.css`; never add them to new work.
 
 ## Algorithm workflow
 
-- Pick a well-known exercise on a common topic (or the one the user names) and state problem + constraints without the solution.
-- Reuse an existing topic dir when it fits (`AVL Tree`, `BlackWhiteChess`, `Dijskstra`, `Heap`, `Prim's MST`, `Queue`, `Sort Algorithm`), else create a descriptive one.
-- When the user is done, write tests/harnesses to `/tmp/opencode/<topic>/` and run them there. Never leave them in the repo.
+- Pick a well-known exercise on a common topic (or the one the user names) and state problem + constraints, without the solution.
+- Reuse an existing topic dir when it fits, else create a descriptive one.
+- Tests/harnesses go in `/tmp/opencode/<topic>/` and are run there. Never leave them in the repo.
 
 ## Running solutions
 
-From the repo root, build outside the repo:
+From the repo root; build outside the repo (`/tmp/opencode` is the sanctioned temp dir):
 
 ```bash
-g++ -std=c++20 -O2 -o /tmp/opencode/kie LeetCode/Q0084/Kie.cpp && /tmp/opencode/kie
+g++ -std=c++20 -O2 -o /tmp/opencode/kie LeetCode/Q0091/Kie.cpp && /tmp/opencode/kie
 python3 LeetCode/Q0085/Kie.py
 javac -d /tmp/opencode/out LeetCode/Q0086/Kie.java && java -cp /tmp/opencode/out Kie
 node LeetCode/Q0087/Kie.js
 dotnet run LeetCode/Q0088/Kie.cs   # .NET 10 file-based app; needs the file path
-go run LeetCode/Q0090/Kie.go       # single file, works without a module
+go run LeetCode/Q0090/Kie.go       # single file, works without a module or go.mod
 ```
 
-Run the sample before declaring work done. Some old files have no sample output or no `main` (e.g. `Q0086/Kie.java` prints nothing) — do not repair them unless asked.
+Run the sample before declaring work done. Some old files print nothing or have no `main` (e.g. `Q0086/Kie.java`) — do not repair them unless asked.
 
 ## Commits
 
-Never commit generated artifacts. Before staging or committing anything, delete the junk and make sure it is ignored: `__pycache__/`, `*.pyc`, `*.class`, `bin/`, `obj/`, compiled binaries, editor/OS caches. Run `git status --short` first and clean it up; only solution sources, `README.md`, and `.gitignore`/`AGENTS.md` edits belong in a commit.
+- Never commit generated artifacts: `__pycache__/`, `*.pyc`, `*.class`, `bin/`, `obj/`, compiled binaries, editor/OS caches. Run `git status --short` first and clean up; only sources, `README.md`, and `.gitignore`/`AGENTS.md` edits belong in a commit.
+- Message style follows history: `[ADD] Q90`, `[UPDATE] Rename Q89 solution file, …`.
+- Do not push, and do not commit, unless the user asks.
